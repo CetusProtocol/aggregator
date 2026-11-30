@@ -328,6 +328,41 @@ Pool filters only affect the current quote. If no route remains, the server retu
 its no-route error (`5010`). After changing either list, request a new quote and
 build the swap from that result.
 
+### V4 swaps with positive slippage capture
+
+Use an endpoint with V4 quote and build enabled. V4 supports exact-input
+swaps. Pass the same wallet for quoting and building.
+
+```ts
+const client = new AggregatorClient({
+  endpoint: "https://api-sui-cloudfront.cetus.zone/router_v4",
+  signer: walletAddress,
+})
+
+const quote = await client.findRoutersV4({
+  from: "0x2::sui::SUI",
+  target: "0xdba34672e30cb065b1f93e3ab55318768fd6fef66c15942c9f7cb846e2f900e7::usdc::USDC",
+  amount: "100000000",
+})
+
+const swap = await client.buildSwapV4({
+  quoteID: quote.quoteID,
+  quoteAmountOut: quote.amountOut,
+  slippage: 0.01,
+})
+
+await client.sendTransaction(swap.transaction, signer)
+```
+
+`findRoutersV4` returns the quote ID and route summary. `buildSwapV4` returns the
+unsigned transaction with the configured on-chain settlement, its minimum output
+in base units, and its expiry time in Unix milliseconds. Pass the original
+`quote.amountOut` so the SDK can verify the minimum output against the quote
+and requested slippage. Sign and submit the
+returned transaction before `expiryMs`. If building returns `QUOTE_EXPIRED`,
+request a new quote. Positive slippage capture follows the server's policy.
+V4 does not support overlay fees or liquidity changes.
+
 # Aggregator Contract Interface
 
 ## Mainnet packages
