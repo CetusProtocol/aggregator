@@ -88,10 +88,10 @@ export const DEEPBOOK_PUBLISHED_AT =
   "0x000000000000000000000000000000000000000000000000000000000000dee9"
 
 export const CETUS_PUBLISHED_AT =
-  "0x70968826ad1b4ba895753f634b0aea68d0672908ca1075a2abdf0fc9e0b2fc6a"
+  "0x276cc3060ce52f746c711627dcc72fb859d75f0f31f6a0ed4cfe0ff32c7fdacd"
 
 export const MAINNET_CETUS_V3_PUBLISHED_AT =
-  "0xd7b0cfc33a3b46c0ae0e2584c44028385da11724d4c94ec5b21a78117c5c1ab9"
+  "0x256bdef56e37720bd8521ffcb484d1e5605909abb1eec7ba09b822f059b735d1"
 
 export const TESTNET_CETUS_V3_PUBLISHED_AT =
 "0x7a82ed4b00a8c68d751b6c0cbd4e989691daa4716a1cf4f875c2f9b28fb72f3a"
@@ -161,20 +161,20 @@ export const PUBLISHED_ADDRESSES = {
   // Include cetus、deepbookv2、flowxv2 & v3、kriyav2 & v3、turbos、aftermath、haedal、afsui、volo、bluemove
   V2: {
     Mainnet:
-      "0x8ae871505a80d8bf6bf9c05906cda6edfeea460c85bebe2e26a4313f5e67874a", // version 12
+      "0x37dd9bf4d6a8f879768f0712a3cdf45c017a2b08d36cfefcf02cef730fa18eba", // version 23
     Testnet:
       "0x52eae33adeb44de55cfb3f281d4cc9e02d976181c0952f5323648b5717b33934",
   },
   // Include deepbookv3, scallop, bluefin
   V2_EXTEND: {
     Mainnet:
-      "0x4feea4993a75bf90a9d3eb4fe81e7ff0475214d486ca0643d14869fcaf9f497d", // version 26
+      "0x87956935fe3f5066d683458c6a531b296bd895c50037f413089ee4b9c4088804", // version 27
     Testnet:
       "0xabb6a81c8a216828e317719e06125de5bb2cb0fe8f9916ff8c023ca5be224c78",
   },
   V2_EXTEND2: {
     Mainnet:
-      "0x5cb7499fc49c2642310e24a4ecffdbee00133f97e80e2b45bca90c64d55de880", // version 8
+      "0xb675ff3e9c82bd3bdfdab6942b86d43ef324287353b8819dbbfdd8302d8b0414", // version 17
     Testnet: "0x0",
   },
 } as const

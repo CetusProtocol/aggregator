@@ -1948,10 +1948,10 @@ export class AggregatorClient {
 
     const typeArguments = [coinA, coinB]
 
-    // Use the Cetus V3 published-at constant
+    // Simulate the quote with the Cetus Integrate fetcher.
     const integratePublishedAt =
       this.env === Env.Mainnet
-        ? "0xfbb32ac0fa89a3cb0c56c745b688c6d2a53ac8e43447119ad822763997ffb9c3"
+        ? "0x664e941873ab88f2564ee7a4b1367d4bea554d0a6a6a7328142c02b5fc82fc78"
         : "0xab2d58dd28ff0dc19b18ab2c634397b785a38c342a8f5065ade5f53f9dbffa1c"
 
     for (let i = 0; i < pools.length; i++) {

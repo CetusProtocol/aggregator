@@ -1,7 +1,7 @@
 [package]
 name = "KriyaClmm"
 version = "0.1.1"
-published-at = "0x7cfee19b76f44a30cd7b8edcbb24eff1cc3fdc3495d3d07e99f1af46f5719861"
+published-at = "0x0d7305a7475ed54adc905365bd081939a81926636b4c438cf2f75f4924b8d960"
 edition = "2024.beta"
 
 [dependencies]

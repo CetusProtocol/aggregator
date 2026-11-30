@@ -1,7 +1,7 @@
 [package]
 name = "suilend"
 version = "0.0.1"
-published-at = "0xd2a67633ccb8de063163e25bcfca242929caf5cf1a26c2929dab519ee0b8f331"
+published-at = "0x34171e8092d831c1cb71d70b04389f9a0fec8af56f69e760b58d613d764c6945"
 edition = "2024.beta"
 
 [dependencies.Sui]

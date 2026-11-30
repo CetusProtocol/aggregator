@@ -3,7 +3,7 @@
 name = "CetusAggregatorV2ExtendV1"
 version = "0.1.1"
 edition = "2024.beta" # edition = "legacy" to use legacy (pre-2024) Move
-published-at = "0x4feea4993a75bf90a9d3eb4fe81e7ff0475214d486ca0643d14869fcaf9f497d"
+published-at = "0x87956935fe3f5066d683458c6a531b296bd895c50037f413089ee4b9c4088804"
 
 [dependencies]
 Sui = { git = "https://github.com/MystenLabs/sui.git", subdir = "crates/sui-framework/packages/sui-framework", rev = "mainnet-v1.72.2", override = true }
@@ -13,7 +13,8 @@ deepbookv3 = { local = "../externals/deepbookv3/deepbook", override = true}
 token = { local = "../externals/deepbookv3/token", override = true }
 Deepbookv3Vaults = { local = "../internals/deepbookv3-vaults", override = true }
 Deepbookv3VaultsV2 = { local = "../internals/deepbookv3-vaults-v2", override = true }
-ScallopProtocol = { git = "https://github.com/scallop-io/sui-lending-protocol.git", subdir = "contracts/protocol", rev = "334e93a1232a1d9417466080ae24491be3f7b27c", override = true }
+IntegerMate = { git = "https://github.com/CetusProtocol/integer-mate.git", subdir = "sui", rev = "sui-v1.1.2", override = true }
+ScallopProtocol = { git = "https://github.com/scallop-io/sui-lending-protocol.git", subdir = "contracts/protocol", rev = "e2437e7e79f35747740e53f6267f488e1f7f1d84", override = true }
 ScallopScoin = { local = "../externals/scallop/scallop_scoin", override = true }
 liquid_staking = { local = "../externals/suilend/liquid-staking", override = true }
 BluefinSpot = { local = "../externals/bluefin", override = true }

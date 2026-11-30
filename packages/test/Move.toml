@@ -5,7 +5,12 @@ edition = "2024.beta"
 published-at = "0x6b6d74c5dda4686ef95fef476c754ababf6705f1822f4a012f6f0278c91561f4"
 
 [dependencies]
-CetusAggregatorSimple = { local = "../cetus-aggregator-v2/simple-mainnet" }
-
-[addresses]
-test = "0x92b80f1fbeba186dbaf5332394ace696c129cebb354576b08f3d8a9411620a56"
+cetus_aggregator_simple = { local = "../cetus-aggregator-v2/simple-mainnet" }
+cetus_clmm = { git = "https://github.com/CetusProtocol/cetus-contracts.git", subdir = "packages/cetus_clmm", rev = "clmm-v16", override = true }
+bluefin_spot = { local = "../externals/bluefin", override = true }
+pyth = { git = "https://github.com/pyth-network/pyth-crosschain.git", subdir = "target_chains/sui/contracts", rev = "sui-contract-mainnet", override = true }
+flowx_clmm = { local = "../externals/flowx-clmm", override = true }
+turbos_dex = { local = "../externals/turbos-dex", override = true }
+haedal_pmm = { local = "../externals/haedal-pmm", override = true }
+mmt_v3 = { local = "../externals/mmt_v3", override = true }
+obric = { local = "../externals/obric", override = true }

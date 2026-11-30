@@ -1,0 +1,6 @@
+[published.mainnet]
+chain-id = "35834a8a"
+published-at = "0x6b6d74c5dda4686ef95fef476c754ababf6705f1822f4a012f6f0278c91561f4"
+original-id = "0x92b80f1fbeba186dbaf5332394ace696c129cebb354576b08f3d8a9411620a56"
+version = 3
+upgrade-capability = "0x430b3af64d8cc959ecd35b0eebe6deae01af49a2ce6342c2889ee528817512e3"

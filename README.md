@@ -365,24 +365,22 @@ V4 does not support overlay fees or liquidity changes.
 
 # Aggregator Contract Interface
 
-## Mainnet packages
+## Tags corresponding to different networks
 
-| Contract                  | Published at                                                       |
-| ------------------------- | ------------------------------------------------------------------ |
-| CetusAggregatorV2         | 0x550ee36ade22b4193242ad6fb52c09b4b7185a3f678b1c074d5714040af0bf63 |
-| CetusAggregatorV2ExtendV1 | 0x4feea4993a75bf90a9d3eb4fe81e7ff0475214d486ca0643d14869fcaf9f497d |
-| CetusAggregatorV2ExtendV2 | 0x2e227a3cbc6715518b18ed339d2f967153674b7b257da114ca62c72b2011258a |
+| Contract                  | Tag of Repo | Latest published at address                                        |
+| ------------------------- | ----------- | ------------------------------------------------------------------ |
+| CetusAggregatorV2         | mainnet-v1.67.0 | 0x37dd9bf4d6a8f879768f0712a3cdf45c017a2b08d36cfefcf02cef730fa18eba |
+| CetusAggregatorV2ExtendV1 | mainnet-v1.67.0 | 0x87956935fe3f5066d683458c6a531b296bd895c50037f413089ee4b9c4088804 |
+| CetusAggregatorV2ExtendV2 | mainnet-v1.67.0 | 0xb675ff3e9c82bd3bdfdab6942b86d43ef324287353b8819dbbfdd8302d8b0414 |
 
-The V2 extension above is version 26 and links to DeepBook Spot v9. On V3, the quote API supplies `published_at` for each path. The mainnet DeepBook router is version 5 at `0xadd1c55001c6db12b8b508a1366078756ddefaefd1c7098b6a3ca5ca54da26aa`.
-
-## Example using the mainnet release tag
+## Example
 
 ```
-CetusAggregatorV2 = { git = "https://github.com/CetusProtocol/aggregator.git", subdir = "packages/cetus-aggregator-v2/mainnet", rev = "mainnet-v1.66.0", override = true }
+cetus_aggregator_v2 = { git = "https://github.com/CetusProtocol/aggregator.git", subdir = "packages/cetus-aggregator-v2/mainnet", rev = "mainnet-v1.67.0", override = true }
 
-CetusAggregatorV2ExtendV1 = { git = "https://github.com/CetusProtocol/aggregator.git", subdir = "packages/cetus-aggregator-v2-extended-v1", rev = "mainnet-v1.66.0", override = true }
+CetusAggregatorV2ExtendV1 = { git = "https://github.com/CetusProtocol/aggregator.git", subdir = "packages/cetus-aggregator-v2-extended-v1", rev = "mainnet-v1.67.0", override = true }
 
-CetusAggregatorV2ExtendV2 = { git = "https://github.com/CetusProtocol/aggregator.git", subdir = "packages/cetus-aggregator-v2-extended-v2", rev = "mainnet-v1.66.0", override = true }
+CetusAggregatorV2ExtendV2 = { git = "https://github.com/CetusProtocol/aggregator.git", subdir = "packages/cetus-aggregator-v2-extended-v2", rev = "mainnet-v1.67.0", override = true }
 ```
 
 # Simple Aggregator Contract Interface
@@ -391,14 +389,14 @@ CetusAggregatorV2ExtendV2 = { git = "https://github.com/CetusProtocol/aggregator
 
 ## Tags corresponding to different networks
 
-| Contract              | Tag of Repo     | Latest published at address                                        |
-| --------------------- | --------------- | ------------------------------------------------------------------ |
-| CetusAggregatorSimple | mainnet-v1.66.0 | 0x031c0bc724bd0a8670e41824e087f44ea1d0ac4fc1db61ba8c68973c4364eb82 |
+| Contract              | Tag of Repo | Latest published at address                                        |
+| --------------------- | ----------- | ------------------------------------------------------------------ |
+| CetusAggregatorSimple | mainnet-v1.67.0 | 0x050ab1a66c6905781935e6c58684f077e4d7acc99ba1c37aeb41eec75a1c0e13 |
 
-## Example using the mainnet release tag
+## Example
 
 ```
-CetusAggregatorSimple = { git = "https://github.com/CetusProtocol/aggregator.git", subdir = "packages/cetus-aggregator-v2/simple-mainnet", rev = "mainnet-v1.66.0", override = true }
+cetus_aggregator_simple = { git = "https://github.com/CetusProtocol/aggregator.git", subdir = "packages/cetus-aggregator-v2/simple-mainnet", rev = "mainnet-v1.67.0", override = true }
 ```
 
 ## Usage
@@ -408,8 +406,6 @@ Cetus clmm interface is not complete(just have function definition), so it will 
 ```
 sui move build --dependencies-are-root && sui client publish --dependencies-are-root
 ```
-
-To build the existing consumer test package with the dependencies in your checkout, run `sui move build --path packages/test --build-env mainnet` from the repository root.
 
 # More About Cetus
 
