@@ -1,5 +1,6 @@
 // Export client modules
 export * from "./client"
+export * from "./v4"
 
 // Export core modules
 export * from "./config"

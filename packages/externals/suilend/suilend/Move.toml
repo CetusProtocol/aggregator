@@ -1,7 +1,7 @@
 [package]
 name = "suilend"
 version = "0.0.1"
-published-at = "0xd2a67633ccb8de063163e25bcfca242929caf5cf1a26c2929dab519ee0b8f331"
+published-at = "0x34171e8092d831c1cb71d70b04389f9a0fec8af56f69e760b58d613d764c6945"
 edition = "2024.beta"
 
 [dependencies.Sui]
@@ -17,9 +17,7 @@ rev = "98e218c64bb75cf1350eb7b021e1ffcc3aedfd62"
 override = true
 
 [dependencies.liquid_staking]
-git = "https://github.com/solendprotocol/liquid-staking.git"
-subdir = "contracts"
-rev = "main"
+local = "../liquid-staking"
 override = true
 
 [dependencies.sprungsui]

@@ -1,7 +1,7 @@
 [package]
 name = "AmmMath"
 version = "0.0.1"
-published-at = "0x712579292f80c11a0c9de4ff553d6e5c4757105e83a8a3129823d2b39e65d062"
+published-at = "0xbc7b2c577ad9362fbb0dba397d17f3bcc81bf7aa916559f99a77eaee05d0947c"
 
 [dependencies.Sui]
 git = "https://github.com/MystenLabs/sui.git"

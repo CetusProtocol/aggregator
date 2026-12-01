@@ -2,7 +2,7 @@
 name = "Steamm"
 version = "0.1.1"
 edition = "2024.beta"
-published-at = "0xf0e2245d9351b94a6aca77c91a9a4b310508fee953a97667b4dee5f9d59ad025" #pre
+published-at = "0x3cda100fd04db883a9f8cd3976d94b9f8eca3843614fdd45e7492037938e7850"
 
 [dependencies.Sui]
 git = "https://github.com/MystenLabs/sui.git"
@@ -11,9 +11,7 @@ rev = "framework/mainnet"
 override = true
 
 [dependencies.liquid_staking]
-git = "https://github.com/solendprotocol/liquid-staking.git"
-subdir = "contracts"
-rev = "main"
+local = "../suilend/liquid-staking"
 override = true
 
 [dependencies.suilend]

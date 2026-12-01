@@ -1,25 +1,20 @@
 [package]
-name = "CetusAggregatorSimple"
+name = "cetus_aggregator_simple"
 version = "0.1.1"
 edition = "2024.beta" # edition = "legacy" to use legacy (pre-2024) Move
-published-at = "0x7a1621f6dad0de46fb3b5b665896e46b310ad8264d8aab304c1e554f844e02a5"
+published-at = "0x050ab1a66c6905781935e6c58684f077e4d7acc99ba1c37aeb41eec75a1c0e13"
 
 [dependencies]
-Sui = { git = "https://github.com/MystenLabs/sui.git", subdir = "crates/sui-framework/packages/sui-framework", rev = "mainnet-v1.72.2", override = true }
-MoveStdlib = { git = "https://github.com/MystenLabs/sui.git", subdir = "crates/sui-framework/packages/move-stdlib", rev = "mainnet-v1.72.2", override = true }
-IntegerMate = { git = "https://github.com/CetusProtocol/integer-mate.git", rev = "mainnet-v1.3.0", override = true }
-CetusClmm = { git = "https://github.com/CetusProtocol/cetus-contracts.git", subdir = "packages/cetus_clmm", rev = "clmm-v15", override = true }
-# BluefinSpot = { git = "https://github.com/fireflyprotocol/bluefin-spot-contract-interface.git", subdir = "", rev = "main", override = true }
-BluefinSpot = { local = "../../externals/bluefin", override = true }
-Pyth = { git = "https://github.com/pyth-network/pyth-crosschain.git", subdir = "target_chains/sui/contracts", rev = "sui-contract-mainnet", override = true }
-FlowxClmm = { local = "../../externals/flowx-clmm", override = true }
-TurbosDex = { local = "../../externals/turbos-dex", override = true }
+integer_mate = { git = "https://github.com/CetusProtocol/integer-mate.git", rev = "mainnet-v1.3.0", override = true }
+cetus_clmm = { git = "https://github.com/CetusProtocol/cetus-contracts.git", subdir = "packages/cetus_clmm", rev = "clmm-v16", override = true }
+bluefin_spot = { local = "../../externals/bluefin", override = true }
+pyth = { git = "https://github.com/pyth-network/pyth-crosschain.git", subdir = "target_chains/sui/contracts", rev = "sui-contract-mainnet", override = true }
+flowx_clmm = { local = "../../externals/flowx-clmm", override = true }
+turbos_dex = { local = "../../externals/turbos-dex", override = true }
 haedal_pmm = { local = "../../externals/haedal-pmm", override = true }
 mmt_v3 = { local = "../../externals/mmt_v3", override = true }
 obric = { local = "../../externals/obric", override = true }
-Deepbookv3VaultsV2 = { local = "../../internals/deepbookv3-vaults-v2", override = true }
-deepbookv3 = { local = "../../externals/deepbookv3/deepbook", override = true}
+deepbookv3_vaults_v2 = { local = "../../internals/deepbookv3-vaults-v2", override = true }
+deepbookv3 = { local = "../../externals/deepbookv3/deepbook", override = true }
+token = { local = "../../externals/deepbookv3/token", override = true }
 magma = { local = "../../externals/magma/magma-clmm", override = true }
-
-[addresses]
-cetus_aggregator_simple = "0x3239061b389dcc35be021bb13d174da82fafcc87bf3d8e176e6c62619311a90c"

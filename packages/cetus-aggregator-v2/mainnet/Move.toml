@@ -1,36 +1,33 @@
 [package]
-name = "CetusAggregatorV2"
+name = "cetus_aggregator_v2"
+implicit-dependencies = false
 version = "0.1.1"
 edition = "2024.beta" # edition = "legacy" to use legacy (pre-2024) Move
-published-at = "0x550ee36ade22b4193242ad6fb52c09b4b7185a3f678b1c074d5714040af0bf63"
-# published-at = "0x0"
+published-at = "0x37dd9bf4d6a8f879768f0712a3cdf45c017a2b08d36cfefcf02cef730fa18eba"
 
 [dependencies]
-Sui = { git = "https://github.com/MystenLabs/sui.git", subdir = "crates/sui-framework/packages/sui-framework", rev = "mainnet-v1.23.1", override = true }
-MoveStdlib = { git = "https://github.com/MystenLabs/sui.git", subdir = "crates/sui-framework/packages/move-stdlib", rev = "mainnet-v1.23.1", override = true }
-SuiSystem = { git = "https://github.com/MystenLabs/sui.git", subdir = "crates/sui-framework/packages/sui-system", rev = "mainnet-v1.23.1", override = true }
-MoveSTL = { git = "https://github.com/CetusProtocol/move-stl.git", rev = "mainnet-v1.3.0", override = true }
-IntegerMate = { git = "https://github.com/CetusProtocol/integer-mate.git", rev = "mainnet-v1.3.0", override = true }
-CetusClmm = { git = "https://github.com/CetusProtocol/cetus-clmm-interface.git", subdir = "sui/cetus_clmm", rev = "mainnet-v1.50.0", override = true }
-DeepBook = { git = "https://github.com/MystenLabs/sui.git", subdir = "crates/sui-framework/packages/deepbook", rev = "mainnet-v1.23.1" }
-KriyaAmm = { local = "../../externals/kriya-amm" }
-KriyaClmm = { local = "../../externals/kriya-clmm" }
-FlowxClmm = { local = "../../externals/flowx-clmm" }
-FlowxAMM = { local = "../../externals/flowx-amm" }
-TurbosDex = { local = "../../externals/turbos-dex" }
-AftermathAMM = { local = "../../externals/aftermath/aftermath-amm" }
-ProtocolFeeVault = { local = "../../externals/aftermath/amm-protocol-fee-vault" }
-InsuranceFund = { local = "../../externals/aftermath/amm-insurance-fund" }
-ReferralVault = { local = "../../externals/aftermath/amm-referral-vault" }
-StakingRefer = { local = "../../externals/aftermath/staking-refer" }
-Afsui = { local = "../../externals/aftermath/staking" }
-Hasui = { local = "../../externals/hasui" }
-Vsui = { local = "../../externals/vsui" }
-BlueMove = { local = "../../externals/bluemove" }
-deepbookv3 = { local = "../../externals/deepbookv3/deepbook" }
-token = { local = "../../externals/deepbookv3/token" }
-
-
-[addresses]
-cetus_aggregator_v2 = "0xeffc8ae61f439bb34c9b905ff8f29ec56873dcedf81c7123ff2f1f67c45ec302"
-# cetus_aggregator_v2 = "0x0"
+sui = { git = "https://github.com/MystenLabs/sui.git", subdir = "crates/sui-framework/packages/sui-framework", rev = "mainnet-v1.72.2", override = true }
+std = { git = "https://github.com/MystenLabs/sui.git", subdir = "crates/sui-framework/packages/move-stdlib", rev = "mainnet-v1.72.2", override = true }
+sui_system = { git = "https://github.com/MystenLabs/sui.git", subdir = "crates/sui-framework/packages/sui-system", rev = "mainnet-v1.72.2", override = true }
+integer_mate = { git = "https://github.com/CetusProtocol/integer-mate.git", rev = "mainnet-v1.3.0", override = true }
+cetus_clmm = { git = "https://github.com/CetusProtocol/cetus-contracts.git", subdir = "packages/cetus_clmm", rev = "clmm-v16", override = true }
+deepbook = { git = "https://github.com/MystenLabs/sui.git", subdir = "crates/sui-framework/packages/deepbook", rev = "mainnet-v1.23.1" }
+kriya_amm = { local = "../../externals/kriya-amm" }
+kriya_clmm = { local = "../../externals/kriya-clmm" }
+flowx_clmm = { local = "../../externals/flowx-clmm" }
+flowx_amm = { local = "../../externals/flowx-amm" }
+turbos_dex = { local = "../../externals/turbos-dex" }
+aftermath_amm = { local = "../../externals/aftermath/aftermath-amm" }
+protocol_fee_vault = { local = "../../externals/aftermath/amm-protocol-fee-vault" }
+insurance_fund = { local = "../../externals/aftermath/amm-insurance-fund" }
+referral_vault = { local = "../../externals/aftermath/amm-referral-vault" }
+safe = { local = "../../externals/aftermath/utility/safe" }
+staking_afsui = { local = "../../externals/aftermath/staking-afsui" }
+treasury = { local = "../../externals/aftermath/amm-treasury" }
+staking_refer = { local = "../../externals/aftermath/staking-refer" }
+afsui = { local = "../../externals/aftermath/staking" }
+hasui = { local = "../../externals/hasui" }
+vsui = { local = "../../externals/vsui" }
+bluemove = { local = "../../externals/bluemove" }
+deepbookv3 = { git = "https://github.com/CetusProtocol/aggregator.git", subdir = "packages/externals/deepbookv3/deepbook", rev = "mainnet-v1.65.0" }
+token = { git = "https://github.com/CetusProtocol/aggregator.git", subdir = "packages/externals/deepbookv3/token", rev = "mainnet-v1.65.0" }

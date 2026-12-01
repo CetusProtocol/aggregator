@@ -25,6 +25,14 @@ import {
 } from "./api"
 import { Env } from "./config"
 import {
+  buildV4Swap,
+  getRouterV4Result,
+  type BuildSwapParamsV4,
+  type BuiltSwapV4,
+  type FindRouterParamsV4,
+  type RouterDataV4,
+} from "./v4"
+import {
   AggregatorError,
   TransactionErrorCode,
   parseAggregatorContractError,
@@ -70,7 +78,7 @@ import {
 import { completionCoin, compareCoins } from "./utils/coin"
 import { coinWithBalance } from "@mysten/sui/transactions"
 import { SuiGrpcClient } from "@mysten/sui/grpc"
-import { fromHex, SUI_CLOCK_OBJECT_ID } from "@mysten/sui/utils"
+import { fromHex, normalizeSuiAddress, SUI_CLOCK_OBJECT_ID } from "@mysten/sui/utils"
 import {
   PythAdapter,
   PythServiceProtocol,
@@ -656,6 +664,38 @@ export class AggregatorClient {
       this.overlayFeeRate,
       this.overlayFeeReceiver
     )
+  }
+
+  async findRoutersV4(params: FindRouterParamsV4): Promise<RouterDataV4> {
+    this.checkV4OverlayFee()
+    const { params: filtered, providersExhausted } = filterProvidersBySlippage(params)
+    if (providersExhausted) {
+      throw new AggregatorError("No v4 provider supports the requested slippage")
+    }
+    return getRouterV4Result(this.endpoint, this.apiKey, {
+      ...filtered,
+      sender: filtered.sender ?? (this.signer || undefined),
+    })
+  }
+
+  async buildSwapV4(params: BuildSwapParamsV4): Promise<BuiltSwapV4> {
+    this.checkV4OverlayFee()
+    const wallet = params.wallet ?? this.signer
+    if (!wallet) throw new Error("v4 build requires a wallet")
+    return buildV4Swap(this.endpoint, {
+      ...params,
+      wallet,
+      partner: params.partner ?? this.partner,
+    })
+  }
+
+  private checkV4OverlayFee(): void {
+    if (
+      this.overlayFeeRate > 0 ||
+      normalizeSuiAddress(this.overlayFeeReceiver) !== normalizeSuiAddress("0x0")
+    ) {
+      throw new AggregatorError("v4 does not support overlay fees", "OVERLAY_FEE_UNSUPPORTED")
+    }
   }
 
   async findRebalanceRouters(
@@ -1908,10 +1948,10 @@ export class AggregatorClient {
 
     const typeArguments = [coinA, coinB]
 
-    // Use the Cetus V3 published-at constant
+    // Simulate the quote with the Cetus Integrate fetcher.
     const integratePublishedAt =
       this.env === Env.Mainnet
-        ? "0xfbb32ac0fa89a3cb0c56c745b688c6d2a53ac8e43447119ad822763997ffb9c3"
+        ? "0x664e941873ab88f2564ee7a4b1367d4bea554d0a6a6a7328142c02b5fc82fc78"
         : "0xab2d58dd28ff0dc19b18ab2c634397b785a38c342a8f5065ade5f53f9dbffa1c"
 
     for (let i = 0; i < pools.length; i++) {

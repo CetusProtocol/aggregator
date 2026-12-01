@@ -328,24 +328,59 @@ Pool filters only affect the current quote. If no route remains, the server retu
 its no-route error (`5010`). After changing either list, request a new quote and
 build the swap from that result.
 
+### V4 swaps with positive slippage capture
+
+Use an endpoint with V4 quote and build enabled. V4 supports exact-input
+swaps. Pass the same wallet for quoting and building.
+
+```ts
+const client = new AggregatorClient({
+  endpoint: "https://api-sui-cloudfront.cetus.zone/router_v4",
+  signer: walletAddress,
+})
+
+const quote = await client.findRoutersV4({
+  from: "0x2::sui::SUI",
+  target: "0xdba34672e30cb065b1f93e3ab55318768fd6fef66c15942c9f7cb846e2f900e7::usdc::USDC",
+  amount: "100000000",
+})
+
+const swap = await client.buildSwapV4({
+  quoteID: quote.quoteID,
+  quoteAmountOut: quote.amountOut,
+  slippage: 0.01,
+})
+
+await client.sendTransaction(swap.transaction, signer)
+```
+
+`findRoutersV4` returns the quote ID and route summary. `buildSwapV4` returns the
+unsigned transaction with the configured on-chain settlement, its minimum output
+in base units, and its expiry time in Unix milliseconds. Pass the original
+`quote.amountOut` so the SDK can verify the minimum output against the quote
+and requested slippage. Sign and submit the
+returned transaction before `expiryMs`. If building returns `QUOTE_EXPIRED`,
+request a new quote. Positive slippage capture follows the server's policy.
+V4 does not support overlay fees or liquidity changes.
+
 # Aggregator Contract Interface
 
 ## Tags corresponding to different networks
 
 | Contract                  | Tag of Repo | Latest published at address                                        |
 | ------------------------- | ----------- | ------------------------------------------------------------------ |
-| CetusAggregatorV2         | mainnet     | 0x550ee36ade22b4193242ad6fb52c09b4b7185a3f678b1c074d5714040af0bf63 |
-| CetusAggregatorV2ExtendV1 | mainnet     | 0x2edc22bf96c85482b2208624fa9339255d5055113c92fd6c33add48ce971b774 |
-| CetusAggregatorV2ExtendV2 | mainnet     | 0x2e227a3cbc6715518b18ed339d2f967153674b7b257da114ca62c72b2011258a |
+| CetusAggregatorV2         | mainnet-v1.67.0 | 0x37dd9bf4d6a8f879768f0712a3cdf45c017a2b08d36cfefcf02cef730fa18eba |
+| CetusAggregatorV2ExtendV1 | mainnet-v1.67.0 | 0x87956935fe3f5066d683458c6a531b296bd895c50037f413089ee4b9c4088804 |
+| CetusAggregatorV2ExtendV2 | mainnet-v1.67.0 | 0xb675ff3e9c82bd3bdfdab6942b86d43ef324287353b8819dbbfdd8302d8b0414 |
 
 ## Example
 
 ```
-CetusAggregatorV2 = { git = "https://github.com/CetusProtocol/aggregator.git", subdir = "packages/cetus-aggregator-v2/mainnet", rev = "mainnet-v1.64.0", override = true }
+cetus_aggregator_v2 = { git = "https://github.com/CetusProtocol/aggregator.git", subdir = "packages/cetus-aggregator-v2/mainnet", rev = "mainnet-v1.67.0", override = true }
 
-CetusAggregatorV2ExtendV1 = { git = "https://github.com/CetusProtocol/aggregator.git", subdir = "packages/cetus-aggregator-v2-extend-v1", rev = "mainnet-v1.64.0", override = true }
+CetusAggregatorV2ExtendV1 = { git = "https://github.com/CetusProtocol/aggregator.git", subdir = "packages/cetus-aggregator-v2-extended-v1", rev = "mainnet-v1.67.0", override = true }
 
-CetusAggregatorV2ExtendV2 = { git = "https://github.com/CetusProtocol/aggregator.git", subdir = "packages/cetus-aggregator-v2-extend-v2", rev = "mainnet-v1.64.0", override = true }
+CetusAggregatorV2ExtendV2 = { git = "https://github.com/CetusProtocol/aggregator.git", subdir = "packages/cetus-aggregator-v2-extended-v2", rev = "mainnet-v1.67.0", override = true }
 ```
 
 # Simple Aggregator Contract Interface
@@ -356,12 +391,12 @@ CetusAggregatorV2ExtendV2 = { git = "https://github.com/CetusProtocol/aggregator
 
 | Contract              | Tag of Repo | Latest published at address                                        |
 | --------------------- | ----------- | ------------------------------------------------------------------ |
-| CetusAggregatorSimple | mainnet-v1.65.0 | 0x7a1621f6dad0de46fb3b5b665896e46b310ad8264d8aab304c1e554f844e02a5 |
+| CetusAggregatorSimple | mainnet-v1.67.0 | 0x050ab1a66c6905781935e6c58684f077e4d7acc99ba1c37aeb41eec75a1c0e13 |
 
 ## Example
 
 ```
-CetusAggregatorSimple = { git = "https://github.com/CetusProtocol/aggregator.git", subdir = "packages/cetus-aggregator-v2/simple-mainnet", rev = "mainnet-v1.65.0", override = true }
+cetus_aggregator_simple = { git = "https://github.com/CetusProtocol/aggregator.git", subdir = "packages/cetus-aggregator-v2/simple-mainnet", rev = "mainnet-v1.67.0", override = true }
 ```
 
 ## Usage
