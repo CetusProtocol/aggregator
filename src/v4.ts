@@ -162,7 +162,7 @@ export async function getRouterV4Result(
   const data = await requestV4<QuoteResponseV4>(url)
   const amountIn = u64(data.amount_in, "quote input")
   const amountOut = u64(data.amount_out, "quote output")
-  if (!data.request_id || amountIn !== amount || amountOut === 0n || !data.paths?.length) {
+  if (!data.request_id || amountOut === 0n || !data.paths?.length) {
     throw new AggregatorError("Invalid v4 quote response")
   }
   return {
