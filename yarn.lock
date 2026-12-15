@@ -84,25 +84,26 @@
     "@jridgewell/resolve-uri" "^3.1.0"
     "@jridgewell/sourcemap-codec" "^1.4.14"
 
-"@mysten/bcs@^2.1.1":
-  version "2.1.1"
-  resolved "https://registry.npmjs.org/@mysten/bcs/-/bcs-2.1.1.tgz"
-  integrity sha512-IDYomoQ6+yvOIClBHmNdScttv+h/HbGGHLEdUmGQptR3YdqqLM5vJD28wf2QP/UXCEBkCoG7TOT6pFNw8ExYmA==
+"@mysten/bcs@^2.1.4":
+  version "2.1.4"
+  resolved "https://registry.npmjs.org/@mysten/bcs/-/bcs-2.1.4.tgz"
+  integrity sha512-ksfm0HGy82iDcuLaf4kAduaeTNqALH8D8WCdxxwU/L2Gpk4SnqoC7D8R4qMoMpCSkh56CFVG3Tme343Iz2P8PA==
   dependencies:
-    "@mysten/utils" "^0.4.1"
+    "@mysten/utils" "^0.4.2"
     "@scure/base" "^2.3.0"
 
-"@mysten/sui@2.32.0":
-  version "2.32.0"
-  resolved "https://registry.npmjs.org/@mysten/sui/-/sui-2.32.0.tgz"
-  integrity sha512-5uqNcx04zkcYa4lSgXoPd9w8Qg+ku0uVS32KBgXa6zAqTrHkCUWVBk8PxD/r+jehOjatVVFZ/aNqLMapDThJJg==
+"@mysten/sui@3.1.2":
+  version "3.1.2"
+  resolved "https://registry.npmjs.org/@mysten/sui/-/sui-3.1.2.tgz"
+  integrity sha512-yRSQqc8tB5hlGqKN/HfMu7LUw0xMONlNN+dS0hDmFB/IRkcOZoFBVSW+utiCIr7p5Nncl6XTWw0ocJDR9dYteQ==
   dependencies:
     "@graphql-typed-document-node/core" "^3.2.0"
-    "@mysten/bcs" "^2.1.1"
-    "@mysten/utils" "^0.4.1"
+    "@mysten/bcs" "^2.1.4"
+    "@mysten/utils" "^0.4.2"
     "@noble/curves" "^2.3.0"
     "@noble/hashes" "^2.3.0"
-    "@protobuf-ts/grpcweb-transport" "^2.11.1"
+    "@noble/post-quantum" "0.7.1"
+    "@protobuf-ts/grpcweb-transport" "~2.11.1"
     "@protobuf-ts/runtime" "^2.11.1"
     "@protobuf-ts/runtime-rpc" "^2.11.1"
     "@scure/base" "^2.3.0"
@@ -113,12 +114,15 @@
     poseidon-lite "0.3.0"
     valibot "^1.4.2"
 
-"@mysten/utils@^0.4.1":
-  version "0.4.1"
-  resolved "https://registry.npmjs.org/@mysten/utils/-/utils-0.4.1.tgz"
-  integrity sha512-gffLJ84CbqG/CcOPuVlwXIRu37tFn0BtUx7CQtbLwJzWjUE7FU2Gq8BXWjzxImnvufcyLTaNWtCPG6wq22Zhog==
-  dependencies:
-    "@scure/base" "^2.3.0"
+"@mysten/utils@^0.4.2":
+  version "0.4.2"
+  resolved "https://registry.npmjs.org/@mysten/utils/-/utils-0.4.2.tgz"
+  integrity sha512-K/5eBuYKxUFCrYcic1lvYvWE9OVSH581cjVjwsSJGUqPit91nZq2acUwes+B4lo98VE/CILIUeBcyEIvuNxMhA==
+
+"@noble/ciphers@2.4.0":
+  version "2.4.0"
+  resolved "https://registry.npmjs.org/@noble/ciphers/-/ciphers-2.4.0.tgz"
+  integrity sha512-AnjFn0Jv92laAkvMrghlFZq4qQCIN/4DxFV/eooqtC2YTjB7kBeLMS2T9KJX4Dn+ZVXLOwK0lSgqDtx9gvxtiw==
 
 "@noble/curves@^2.3.0", "@noble/curves@2.4.0":
   version "2.4.0"
@@ -142,12 +146,21 @@
   resolved "https://registry.npmjs.org/@noble/hashes/-/hashes-2.4.0.tgz"
   integrity sha512-X5XaVWZIBCT7HHZGm5I7ZQXDwLG+bGXuSrMQAW+7Zvl87h1kmc1ZB1VSRJcpUfoUrGQp4Fkoxm5kZ+Ms+aW+eA==
 
+"@noble/post-quantum@0.7.1":
+  version "0.7.1"
+  resolved "https://registry.npmjs.org/@noble/post-quantum/-/post-quantum-0.7.1.tgz"
+  integrity sha512-+P9981IiAnVh+rmcubozzVwrEy3XsN/tMhTnvsjV9VDaYpOnNCqWqKo2FLWxbu92YHfjGIlE5XnW175UK+ln+Q==
+  dependencies:
+    "@noble/ciphers" "2.4.0"
+    "@noble/curves" "2.4.0"
+    "@noble/hashes" "2.4.0"
+
 "@pkgjs/parseargs@^0.11.0":
   version "0.11.0"
   resolved "https://registry.npmjs.org/@pkgjs/parseargs/-/parseargs-0.11.0.tgz"
   integrity sha512-+1VkjdD0QBLPodGrJUeqarH8VAIvQODIbwh9XpP5Syisf7YoQgsJKPNFoqqLQlu+VQ/tVSshMR6loPMn8U+dPg==
 
-"@protobuf-ts/grpcweb-transport@^2.11.1":
+"@protobuf-ts/grpcweb-transport@~2.11.1":
   version "2.11.1"
   resolved "https://registry.npmjs.org/@protobuf-ts/grpcweb-transport/-/grpcweb-transport-2.11.1.tgz"
   integrity sha512-1W4utDdvOB+RHMFQ0soL4JdnxjXV+ddeGIUg08DvZrA8Ms6k5NN6GBFU2oHZdTOcJVpPrDJ02RJlqtaoCMNBtw==

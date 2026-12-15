@@ -328,6 +328,25 @@ Pool filters only affect the current quote. If no route remains, the server retu
 its no-route error (`5010`). After changing either list, request a new quote and
 build the swap from that result.
 
+### ML-DSA-65 transaction signing
+
+Use an ML-DSA-65 signer with the existing transaction methods. Set the swap
+sender to the signer's address, or to an account that has authorized it as an
+address alias. Mainnet accepts ML-DSA-65 from protocol version 145.
+
+```ts
+import { MLDSA65Keypair } from "@mysten/sui/keypairs/mldsa65"
+
+const signer = MLDSA65Keypair.fromSecretKey(secretKey)
+const client = new AggregatorClient({ signer: signer.toSuiAddress() })
+await client.sendTransaction(txb, signer)
+```
+
+The same signer can be passed as the user or sponsor to
+`signAndExecuteSponsoredTransaction`. With an external signing service, sign
+the bytes returned by `buildTransactionBytes` and pass the original bytes and
+serialized signatures to `executeWithSignatures`.
+
 ### Transaction acceleration with allowed proposers
 
 When building through a full node that selects allowed proposers, leave the
