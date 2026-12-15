@@ -158,7 +158,7 @@ export const PYTH_CONFIG = {
 // =============================================================================
 
 export const PUBLISHED_ADDRESSES = {
-  // Include cetus、deepbookv2、flowxv2 & v3、kriyav2 & v3、turbos、aftermath、haedal、afsui、volo、bluemove
+  // Includes Cetus, DeepBook V2, FlowX V2/V3, Kriya V2/V3, Turbos, Aftermath, Haedal, AFSUI, Volo, and BlueMove.
   V2: {
     Mainnet:
       "0x37dd9bf4d6a8f879768f0712a3cdf45c017a2b08d36cfefcf02cef730fa18eba", // version 23

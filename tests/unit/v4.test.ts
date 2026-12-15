@@ -18,12 +18,18 @@ function stubResponse(body: string) {
   return fetchMock
 }
 
-async function buildResponse(sender = wallet, minimumAmountOut = minimum, ptbMinimum = minimum) {
+async function buildResponse(
+  sender = wallet,
+  minimumAmountOut = minimum,
+  ptbMinimum = minimum,
+  expiration?: Parameters<Transaction["setExpiration"]>[0]
+) {
   const tx = new Transaction()
   tx.setSender(sender)
   tx.setGasOwner(sender)
   tx.setGasBudget(50_000_000)
   tx.setGasPrice(100)
+  tx.setExpiration(expiration)
   tx.setGasPayment([{
     objectId: "0xb",
     version: "1",
@@ -95,6 +101,24 @@ test("builds a V4 swap and returns the server's unsigned transaction", async () 
   expect(swap).toMatchObject({ txBytes, to: routerPackage, expiryMs })
   expect(swap.minAmountOut.toString()).toBe(minimum)
   expect(toBase64(await swap.transaction.build())).toBe(txBytes)
+})
+
+test("preserves the server's transaction bytes and allowed proposers", async () => {
+  const validity = {
+    minEpoch: "10",
+    maxEpoch: "11",
+    minTimestamp: null,
+    maxTimestamp: null,
+    chain: "4btiuiMPvEENsttpZC7CZ53DruC3MAgfznDbASZ7DR6S",
+    nonce: 1,
+    allowedProposers: { epoch: "10", proposers: [2, 4, 106] },
+  }
+  const { txBytes } = await buildResponse(wallet, minimum, minimum, { Validity: validity })
+  const swap = await client.buildSwapV4(buildParams)
+
+  expect(swap.transaction.getData().expiration).toMatchObject({ Validity: validity })
+  expect(toBase64(await client.buildTransactionBytes(swap.transaction))).toBe(txBytes)
+  expect(swap.txBytes).toBe(txBytes)
 })
 
 test.each([

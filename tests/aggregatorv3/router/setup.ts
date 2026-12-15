@@ -150,9 +150,7 @@ export async function testDexRouter(
 
     // Step 3: Print unsigned tx bytes (for external signing)
     txb.setSenderIfNotSet(client.signer)
-    const { SuiJsonRpcClient, getJsonRpcFullnodeUrl } = await import("@mysten/sui/jsonRpc")
-    const httpClient = new SuiJsonRpcClient({ network: "mainnet", url: getJsonRpcFullnodeUrl("mainnet") })
-    const txBytes = await txb.build({ client: httpClient })
+    const txBytes = await client.buildTransactionBytes(txb)
     console.log(`\n[TX BYTES] ${provider} - unsigned transaction (base64):`)
     console.log(toBase64(txBytes))
 

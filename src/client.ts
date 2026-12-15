@@ -322,6 +322,7 @@ export type BuildSponsoredTransactionParams = {
   gasBudget?: number | bigint | string
   // Optional explicit gas price; defaults to the network reference price when omitted.
   gasPrice?: number | bigint | string
+  expiration?: Parameters<Transaction["setExpiration"]>[0]
 }
 
 export interface SwapInPoolsParams {
@@ -2208,7 +2209,7 @@ export class AggregatorClient {
   buildSponsoredTransaction(
     params: BuildSponsoredTransactionParams
   ): Transaction {
-    const { txKindBytes, sender, sponsor, sponsorCoins, gasBudget, gasPrice } =
+    const { txKindBytes, sender, sponsor, sponsorCoins, gasBudget, gasPrice, expiration } =
       params
 
     const tx = Transaction.fromKind(txKindBytes)
@@ -2220,6 +2221,9 @@ export class AggregatorClient {
     }
     if (gasPrice != null) {
       tx.setGasPrice(gasPrice)
+    }
+    if (expiration != null) {
+      tx.setExpiration(expiration)
     }
     return tx
   }
