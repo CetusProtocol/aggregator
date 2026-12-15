@@ -20,7 +20,7 @@ import {
   RebalanceRouterData,
 } from "./types/shared"
 
-export const SDK_VERSION = 1010708
+export const SDK_VERSION = 1010709
 
 function parseRouterResponse(data: any, byAmountIn: boolean): RouterDataV3 {
   // Parse packages map from API response

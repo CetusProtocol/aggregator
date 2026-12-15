@@ -24,6 +24,34 @@ function keypairFromBase64Secret(secret: string): Ed25519Keypair {
 }
 
 describe("Sponsored transactions", () => {
+  test("preserves allowed proposers when gas payment and budget are fixed", async () => {
+    const sender = "0xaa77f1b99fe98e090c215bc8244547fbe58637d9466141d65ecedfce16ffdd9c"
+    const client = new AggregatorClient({ signer: sender })
+    const kind = new Transaction()
+    const validity = {
+      minEpoch: "10",
+      maxEpoch: "11",
+      minTimestamp: null,
+      maxTimestamp: null,
+      chain: "4btiuiMPvEENsttpZC7CZ53DruC3MAgfznDbASZ7DR6S",
+      nonce: 1,
+      allowedProposers: { epoch: "10", proposers: [2, 4, 106] },
+    }
+    const sponsored = client.buildSponsoredTransaction({
+      txKindBytes: await kind.build({ onlyTransactionKind: true }),
+      sender,
+      sponsor: "0xa",
+      sponsorCoins: [{
+        objectId: "0xb", version: "1", digest: "11111111111111111111111111111111",
+      }],
+      gasPrice: 750,
+      gasBudget: 50_000_000,
+      expiration: { Validity: validity },
+    })
+    const bytes = await client.buildTransactionBytes(sponsored)
+    expect(Transaction.from(bytes).getData().expiration).toMatchObject({ Validity: validity })
+  })
+
   runSponsoredTest(
     "executes a real sponsored SUI -> USDC swap",
     async () => {

@@ -92,10 +92,10 @@
     "@mysten/utils" "^0.4.1"
     "@scure/base" "^2.3.0"
 
-"@mysten/sui@2.31.2":
-  version "2.31.2"
-  resolved "https://registry.npmjs.org/@mysten/sui/-/sui-2.31.2.tgz"
-  integrity sha512-AarMaFrTlRUZyhHNRh/hrAIaxgrYXupbXypJq0TbGmgouJspwzg+fsk0aH4/67kkCeUC23idueQ2lc7BMyTlMg==
+"@mysten/sui@2.32.0":
+  version "2.32.0"
+  resolved "https://registry.npmjs.org/@mysten/sui/-/sui-2.32.0.tgz"
+  integrity sha512-5uqNcx04zkcYa4lSgXoPd9w8Qg+ku0uVS32KBgXa6zAqTrHkCUWVBk8PxD/r+jehOjatVVFZ/aNqLMapDThJJg==
   dependencies:
     "@graphql-typed-document-node/core" "^3.2.0"
     "@mysten/bcs" "^2.1.1"

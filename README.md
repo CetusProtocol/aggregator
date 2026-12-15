@@ -328,6 +328,19 @@ Pool filters only affect the current quote. If no route remains, the server retu
 its no-route error (`5010`). After changing either list, request a new quote and
 build the swap from that result.
 
+### Transaction acceleration with allowed proposers
+
+When building through a full node that selects allowed proposers, leave the
+expiration and either the gas budget or gas payment unset. The SDK preserves
+the `Validity` expiration returned by the node before signing. For sponsored
+transactions with fixed gas payment, omit `gasBudget` to use node selection, or
+pass `expiration: { Validity: validity }` to `buildSponsoredTransaction` with
+the current epoch's allowed proposers before either party signs.
+
+For V4 swaps, enable `swap_plan_rpc.enable_allowed_proposers` on the Aggregator
+process serving `/router_v4/swap/build` and use a full node that supports proposer
+selection. Sign and submit the Builder's original transaction bytes.
+
 ### V4 swaps with positive slippage capture
 
 Use an endpoint with V4 quote and build enabled. V4 supports exact-input
