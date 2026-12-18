@@ -395,6 +395,71 @@ returned transaction before `expiryMs`. If building returns `QUOTE_EXPIRED`,
 request a new quote. Positive slippage capture follows the server's policy.
 V4 does not support overlay fees or liquidity changes.
 
+### Append a V4 swap to an existing transaction
+
+Use `fixableRouterSwapV4` with an endpoint serving `POST /router_v4/swap/compose`.
+Supply the exact quoted amount as a `Coin<T>` from the same transaction. The coin
+can be an object reference, a split result, or the output of a previous Move call.
+
+```ts
+import { Transaction } from "@mysten/sui/transactions"
+
+const txb = new Transaction()
+txb.setSender(walletAddress)
+const amount = 100_000_000n
+const slippage = 0.01
+const router = await client.findRoutersV4({
+  from: "0x2::sui::SUI",
+  target: "0xdba34672e30cb065b1f93e3ab55318768fd6fef66c15942c9f7cb846e2f900e7::usdc::USDC",
+  sender: walletAddress,
+  amount,
+  slippage,
+})
+const [inputCoin] = txb.splitCoins(txb.gas, [amount])
+const outputCoin = await client.fixableRouterSwapV4({
+  router, inputCoin, slippage, txb,
+})
+txb.transferObjects([outputCoin], walletAddress)
+```
+
+The returned coin is the output of `confirm_swap` after positive slippage
+settlement. Consume it in another Move call or transfer it yourself. The SDK
+preserves the caller's sender, gas settings and expiration. Set the sender
+before signing. Routes with Pyth updates can split gas for oracle fees.
+Build and simulate the entire PTB before signing. If the quote expires,
+rebuild from the original inputs with a fresh quote.
+
+### V4 Merge Swap
+
+Use the same V4 client and wallet to exchange multiple distinct input coins
+for one target coin. Pass exact input amounts in base units. Use strings,
+bigints or BN for amounts outside the JavaScript safe integer range.
+
+```ts
+const slippage = 0.01
+const quote = await client.findMergeSwapRoutersV4({
+  froms: [
+    { coinType: "0xdba34672e30cb065b1f93e3ab55318768fd6fef66c15942c9f7cb846e2f900e7::usdc::USDC", amount: "5000000" },
+    { coinType: "0x06864a6f921804860930db6ddbe2e16acdf8504495ea7481637a1c8b9a8fe54b::cetus::CETUS", amount: "10000000000" },
+  ],
+  target: "0x2::sui::SUI",
+  slippage,
+})
+
+const swap = await client.buildMergeSwapV4({
+  quoteID: quote.quoteID,
+  quoteAmountOut: quote.totalAmountOut,
+  slippage,
+})
+```
+
+Display `quote.totalAmountOut` as the estimate and `swap.minAmountOut` as the
+minimum for the whole batch. Use `quote.allRoutes` for per-input details.
+After user confirmation, sign and submit `swap.transaction` once before
+`swap.expiryMs`. Requote if the wallet or inputs change or the quote expires.
+The contract settles positive slippage once on the combined output and emits
+one `ConfirmMergeSwapEvent`. Its `amount_out` is the net swap output before gas.
+
 # Aggregator Contract Interface
 
 ## Tags corresponding to different networks

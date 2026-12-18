@@ -25,7 +25,13 @@ import {
 } from "./api"
 import { Env } from "./config"
 import {
+  composeV4Swap,
+  type BuildRouterSwapParamsV4,
+  buildV4MergeSwap,
   buildV4Swap,
+  getMergeSwapV4Result,
+  type FindMergeSwapParamsV4,
+  type MergeSwapRouterDataV4,
   getRouterV4Result,
   type BuildSwapParamsV4,
   type BuiltSwapV4,
@@ -668,26 +674,35 @@ export class AggregatorClient {
   }
 
   async findRoutersV4(params: FindRouterParamsV4): Promise<RouterDataV4> {
+    return getRouterV4Result(this.endpoint, this.apiKey, this.v4QuoteParams(params))
+  }
+
+  async findMergeSwapRoutersV4(params: FindMergeSwapParamsV4): Promise<MergeSwapRouterDataV4> {
+    return getMergeSwapV4Result(this.endpoint, this.apiKey, this.v4QuoteParams(params))
+  }
+
+  private v4QuoteParams<T extends FindRouterParamsV4 | FindMergeSwapParamsV4>(params: T) {
     this.checkV4OverlayFee()
     const { params: filtered, providersExhausted } = filterProvidersBySlippage(params)
     if (providersExhausted) {
       throw new AggregatorError("No v4 provider supports the requested slippage")
     }
-    return getRouterV4Result(this.endpoint, this.apiKey, {
-      ...filtered,
-      sender: filtered.sender ?? (this.signer || undefined),
-    })
+    return { ...filtered, sender: filtered.sender ?? (this.signer || undefined) }
   }
 
   async buildSwapV4(params: BuildSwapParamsV4): Promise<BuiltSwapV4> {
+    return buildV4Swap(this.endpoint, this.v4BuildParams(params))
+  }
+
+  async buildMergeSwapV4(params: BuildSwapParamsV4): Promise<BuiltSwapV4> {
+    return buildV4MergeSwap(this.endpoint, this.v4BuildParams(params))
+  }
+
+  private v4BuildParams(params: BuildSwapParamsV4) {
     this.checkV4OverlayFee()
     const wallet = params.wallet ?? this.signer
     if (!wallet) throw new Error("v4 build requires a wallet")
-    return buildV4Swap(this.endpoint, {
-      ...params,
-      wallet,
-      partner: params.partner ?? this.partner,
-    })
+    return { ...params, wallet, partner: params.partner ?? this.partner }
   }
 
   private checkV4OverlayFee(): void {
@@ -1874,6 +1889,19 @@ export class AggregatorClient {
       router.packages,
       sponsored
     )
+  }
+
+  async fixableRouterSwapV4(
+    params: BuildRouterSwapParamsV4
+  ): Promise<TransactionObjectArgument> {
+    this.checkV4OverlayFee()
+    const wallet = params.wallet ?? params.txb.getData().sender ?? this.signer
+    if (!wallet) throw new Error("v4 composition requires a wallet or PTB sender")
+    return composeV4Swap(this.endpoint, {
+      ...params,
+      wallet,
+      partner: params.partner ?? this.partner,
+    })
   }
 
   async fixableRouterSwapV3(
