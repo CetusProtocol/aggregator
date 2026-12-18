@@ -41,6 +41,20 @@ The SDK is published to npm registry. To use the SDK in your project, you can
 npm install @cetusprotocol/aggregator-sdk
 ```
 
+### Node.js versions
+
+The SDK's Node.js engine range is `^22.0.0 || ^24.0.0 || ^26.15.1`. Node.js 26 versions before 26.15.1 are excluded because of [CVE-2026-143945 in `JSON.parse()`](https://nodejs.org/en/blog/vulnerability/december-2026-json-parse-vulnerability). If you use an affected version, upgrade and restart your Node.js processes and containers.
+
+Use Node.js 24.x for development, CI, and deployment with the current dependencies: `@pythnetwork/hermes-client` 3.1.0 declares Node.js `^24.0.0`, so strict engine checks reject Node.js 22.x and 26.x for that dependency even though they can satisfy the SDK's own range.
+
+npm treats `engines` as a warning by default. To reject incompatible versions during installation, add the following to your consuming project's `.npmrc`:
+
+```ini
+engine-strict=true
+```
+
+Pin the Node.js version in your CI and container configuration as well; the SDK's engine declaration does not change the runtime used by your application.
+
 ## Usage
 
 ### 1. Init client with rpc and package config

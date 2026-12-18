@@ -1,6 +1,6 @@
 {
   "name": "@cetusprotocol/aggregator-sdk",
-  "version": "1.8.2",
+  "version": "1.8.3",
   "type": "module",
   "sideEffects": false,
   "main": "dist/index.js",
@@ -38,7 +38,7 @@
     "vitest": "^4.0.18"
   },
   "engines": {
-    "node": ">=22"
+    "node": "^22.0.0 || ^24.0.0 || ^26.15.1"
   },
   "overrides": {
     "chalk": "5.3.0",
