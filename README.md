@@ -41,6 +41,20 @@ The SDK is published to npm registry. To use the SDK in your project, you can
 npm install @cetusprotocol/aggregator-sdk
 ```
 
+### Node.js versions
+
+The SDK's Node.js engine range is `^22.0.0 || ^24.0.0 || ^26.15.1`. Node.js 26 versions before 26.15.1 are excluded because of [CVE-2026-143945 in `JSON.parse()`](https://nodejs.org/en/blog/vulnerability/december-2026-json-parse-vulnerability). If you use an affected version, upgrade and restart your Node.js processes and containers.
+
+Use Node.js 24.x for development, CI, and deployment with the current dependencies: `@pythnetwork/hermes-client` 3.1.0 declares Node.js `^24.0.0`, so strict engine checks reject Node.js 22.x and 26.x for that dependency even though they can satisfy the SDK's own range.
+
+npm treats `engines` as a warning by default. To reject incompatible versions during installation, add the following to your consuming project's `.npmrc`:
+
+```ini
+engine-strict=true
+```
+
+Pin the Node.js version in your CI and container configuration as well; the SDK's engine declaration does not change the runtime used by your application.
+
 ## Usage
 
 ### 1. Init client with rpc and package config
@@ -393,7 +407,107 @@ in base units, and its expiry time in Unix milliseconds. Pass the original
 and requested slippage. Sign and submit the
 returned transaction before `expiryMs`. If building returns `QUOTE_EXPIRED`,
 request a new quote. Positive slippage capture follows the server's policy.
-V4 does not support overlay fees or liquidity changes.
+V4 does not support overlay fees.
+
+To simulate a CETUS liquidity change before a swap, pass
+`liquidityChanges: [{ poolID, ticklower: 798, tickUpper: 826, deltaLiquidity: "341270282100" }]`
+to `findRoutersV4`. Use a negative delta to remove liquidity and a decimal string
+or bigint for values beyond JavaScript's safe integer range. A nonempty array
+uses POST with `liquidity_changes`. The quote simulates these changes only.
+`buildSwapV4` does not add or remove liquidity. Read each pool ID from
+`quote.paths[i].id` and its post-swap square root price from
+`quote.paths[i].afterSqrtPrice` (a decimal string when the provider reports it).
+
+### Append a V4 swap to an existing transaction
+
+Use `fixableRouterSwapV4` with an endpoint serving `POST /router_v4/swap/compose`.
+Supply the exact quoted amount as a `Coin<T>` from the same transaction. The coin
+can be an object reference, a split result, or the output of a previous Move call.
+
+```ts
+import { Transaction } from "@mysten/sui/transactions"
+
+const txb = new Transaction()
+txb.setSender(walletAddress)
+const amount = 100_000_000n
+const slippage = 0.01
+const router = await client.findRoutersV4({
+  from: "0x2::sui::SUI",
+  target: "0xdba34672e30cb065b1f93e3ab55318768fd6fef66c15942c9f7cb846e2f900e7::usdc::USDC",
+  sender: walletAddress,
+  amount,
+  slippage,
+})
+const [inputCoin] = txb.splitCoins(txb.gas, [amount])
+const outputCoin = await client.fixableRouterSwapV4({
+  router, inputCoin, slippage, txb,
+})
+txb.transferObjects([outputCoin], walletAddress)
+```
+
+The returned coin is the output of `confirm_swap` after positive slippage
+settlement. Consume it in another Move call or transfer it yourself. The SDK
+preserves the caller's sender, gas settings and expiration. Set the sender
+before signing. Routes with Pyth updates can split gas for oracle fees.
+Build and simulate the entire PTB before signing. If the quote expires,
+rebuild from the original inputs with a fresh quote.
+
+### V4 Merge Swap
+
+Use the same V4 client and wallet to exchange multiple distinct input coins
+for one target coin. Pass exact input amounts in base units. Use strings,
+bigints or BN for amounts outside the JavaScript safe integer range.
+
+```ts
+const slippage = 0.01
+const quote = await client.findMergeSwapRoutersV4({
+  froms: [
+    { coinType: "0xdba34672e30cb065b1f93e3ab55318768fd6fef66c15942c9f7cb846e2f900e7::usdc::USDC", amount: "5000000" },
+    { coinType: "0x06864a6f921804860930db6ddbe2e16acdf8504495ea7481637a1c8b9a8fe54b::cetus::CETUS", amount: "10000000000" },
+  ],
+  target: "0x2::sui::SUI",
+  slippage,
+})
+
+const swap = await client.buildMergeSwapV4({
+  quoteID: quote.quoteID,
+  quoteAmountOut: quote.totalAmountOut,
+  slippage,
+})
+```
+
+Display `quote.totalAmountOut` as the estimate and `swap.minAmountOut` as the
+minimum for the whole batch. Use `quote.allRoutes` for per-input details.
+After user confirmation, sign and submit `swap.transaction` once before
+`swap.expiryMs`. Requote if the wallet or inputs change or the quote expires.
+The contract settles positive slippage once on the combined output and emits
+one `ConfirmMergeSwapEvent`. Its `amount_out` is the net swap output before gas.
+
+### Append a V4 Merge Swap to an existing transaction
+
+Use the quote above with `fixableMergeSwapV4` and a Builder serving
+`POST /router_v4/merge_swap/compose`. Supply one exact-amount Coin per input
+type from the same PTB. The SDK matches by type, so input order is flexible.
+For example, split the quoted amounts from two existing coin objects:
+
+```ts
+const [usdc] = txb.splitCoins(txb.object(usdcObjectId), [5_000_000n])
+const [cetus] = txb.splitCoins(txb.object(cetusObjectId), [10_000_000_000n])
+const output = await client.fixableMergeSwapV4({
+  router: quote,
+  txb,
+  slippage,
+  inputCoins: [
+    { coinType: "0xdba34672e30cb065b1f93e3ab55318768fd6fef66c15942c9f7cb846e2f900e7::usdc::USDC", coin: usdc },
+    { coinType: "0x06864a6f921804860930db6ddbe2e16acdf8504495ea7481637a1c8b9a8fe54b::cetus::CETUS", coin: cetus },
+  ],
+})
+txb.transferObjects([output], walletAddress)
+```
+
+You can also pass results from earlier Move calls. The contract checks each
+input balance against the signed quote. Consume the returned net Coin in a
+later command or transfer it as shown. Simulate the complete PTB before signing.
 
 # Aggregator Contract Interface
 
