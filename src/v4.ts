@@ -5,11 +5,11 @@ import BN from "bn.js"
 import JSONbig from "json-bigint"
 import { SDK_VERSION } from "./api"
 import { AggregatorError } from "./errors"
-import type { FindRouterParams, MergeSwapFromCoin } from "./types/shared"
-import { appendSwapFragment, type BuildRouterSwapParamsV4 } from "./v4-fragment"
+import type { FindRouterParams, MergeSwapFromCoin, PreSwapLpChangeParams } from "./types/shared"
+import { appendSwapFragment, type BuildMergeSwapParamsV4, type BuildRouterSwapParamsV4 } from "./v4-fragment"
 import { completionCoin } from "./utils/coin"
 
-export type { BuildRouterSwapParamsV4 } from "./v4-fragment"
+export type { BuildMergeSwapParamsV4, BuildRouterSwapParamsV4 } from "./v4-fragment"
 
 type Integer = string | number | bigint
 
@@ -18,6 +18,9 @@ export type FindRouterParamsV4 = Pick<
   "from" | "target" | "amount" | "depth" | "splitCount" | "providers" |
   "includePools" | "excludePools" | "slippage"
 > & {
+  liquidityChanges?: Array<Omit<PreSwapLpChangeParams, "deltaLiquidity"> & {
+    deltaLiquidity: Integer | BN
+  }>
   byAmountIn?: boolean
   sender?: string
 }
@@ -30,6 +33,8 @@ export interface RouterDataV4 {
   deviationRatio: string
   gas?: BN
   paths: Array<{
+    id?: string
+    afterSqrtPrice?: string
     provider: string
     from: string
     target: string
@@ -39,7 +44,7 @@ export interface RouterDataV4 {
   }>
 }
 
-export type FindMergeSwapParamsV4 = Omit<FindRouterParamsV4, "from" | "amount"> & {
+export type FindMergeSwapParamsV4 = Omit<FindRouterParamsV4, "from" | "amount" | "liquidityChanges"> & {
   froms: MergeSwapFromCoin[]
 }
 
@@ -77,6 +82,8 @@ interface QuoteResponseV4 {
   deviation_ratio: string
   gas?: Integer
   paths: Array<{
+    id?: string
+    after_sqrt_price?: string
     provider: string
     from: string
     target: string
@@ -108,7 +115,7 @@ function v4Url(endpoint: string, path: string): URL {
   const url = new URL(endpoint)
   const base = url.pathname
     .replace(/\/+$/, "")
-    .replace(/\/(find_routes|multi_find_routes|swap\/compose|swap\/build|merge_swap\/build)$/, "")
+    .replace(/\/(find_routes|multi_find_routes|swap\/compose|swap\/build|merge_swap\/build|merge_swap\/compose)$/, "")
     .replace(/\/router_v[234]$/, "")
   url.pathname = `${base}/router_v4/${path}`
   return url
@@ -153,13 +160,24 @@ async function requestV4<T>(url: URL, init?: RequestInit): Promise<T> {
   return body.data
 }
 
+function liquidityDelta(value: Integer | BN): bigint {
+  if ((typeof value === "number" && !Number.isSafeInteger(value)) || !/^-?\d+$/.test(String(value))) {
+    throw new Error("Invalid v4 deltaLiquidity: expected an i128 integer")
+  }
+  const delta = BigInt(String(value))
+  if (BigInt.asIntN(128, delta) !== delta) {
+    throw new Error("Invalid v4 deltaLiquidity: exceeds i128")
+  }
+  return delta
+}
+
 export async function getRouterV4Result(
   endpoint: string,
   apiKey: string,
   params: FindRouterParamsV4
 ): Promise<RouterDataV4> {
-  if (params.byAmountIn === false || ("liquidityChanges" in params && params.liquidityChanges != null)) {
-    throw new Error("v4 requires exact-input quotes without liquidity changes")
+  if (params.byAmountIn === false) {
+    throw new Error("v4 requires exact-input quotes")
   }
 
   const amount = u64(params.amount, "amount")
@@ -168,21 +186,40 @@ export async function getRouterV4Result(
   }
 
   const url = v4Url(endpoint, "find_routes")
-  const query = url.searchParams
-  query.set("from", completionCoin(params.from))
-  query.set("target", completionCoin(params.target))
-  query.set("amount", amount.toString())
-  query.set("by_amount_in", "true")
-  query.set("v", SDK_VERSION.toString())
-  if (params.sender !== undefined) query.set("sender", address(params.sender, "sender"))
-  if (params.depth !== undefined) query.set("depth", params.depth.toString())
-  if (params.splitCount !== undefined) query.set("split_count", params.splitCount.toString())
-  if (params.providers?.length) query.set("providers", params.providers.join(","))
-  if (params.includePools?.length) query.set("include_pools", params.includePools.join(","))
-  if (params.excludePools?.length) query.set("exclude_pools", params.excludePools.join(","))
-  if (apiKey) query.set("apikey", apiKey)
+  const fields = {
+    from: completionCoin(params.from),
+    target: completionCoin(params.target),
+    amount,
+    by_amount_in: true,
+    v: SDK_VERSION,
+    sender: params.sender === undefined ? undefined : address(params.sender, "sender"),
+    depth: params.depth,
+    split_count: params.splitCount,
+    providers: params.providers?.join(",") || undefined,
+    include_pools: params.includePools?.join(",") || undefined,
+    exclude_pools: params.excludePools?.join(",") || undefined,
+    apikey: apiKey || undefined,
+  }
+  let init: RequestInit | undefined
+  if (params.liquidityChanges?.length) {
+    const liquidity_changes = params.liquidityChanges.map(change => ({
+      pool: address(change.poolID, "poolID"),
+      tick_lower: change.ticklower,
+      tick_upper: change.tickUpper,
+      delta_liquidity: liquidityDelta(change.deltaLiquidity),
+    }))
+    init = {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: json.stringify({ ...fields, liquidity_changes }),
+    }
+  } else {
+    for (const [key, value] of Object.entries(fields)) {
+      if (value !== undefined) url.searchParams.set(key, String(value))
+    }
+  }
 
-  const data = await requestV4<QuoteResponseV4>(url)
+  const data = await requestV4<QuoteResponseV4>(url, init)
   if (!data.request_id) throw new AggregatorError("Invalid v4 quote response")
   return {
     ...parseRouteV4(data),
@@ -203,6 +240,8 @@ function parseRouteV4(data: MergeQuoteResponseV4["all_routes"][number]): MergeRo
     amountOut: new BN(amountOut.toString()),
     deviationRatio: data.deviation_ratio,
     paths: data.paths.map(path => ({
+      id: path.id,
+      afterSqrtPrice: path.after_sqrt_price,
       provider: path.provider,
       from: path.from,
       target: path.target,
@@ -286,24 +325,55 @@ export async function composeV4Swap(
   params: BuildRouterSwapParamsV4 & { wallet: string }
 ) {
   const { router, txb, inputCoin } = params
-  const sender = txb.getData().sender
+  const build = await requestFragment(endpoint, params, router.amountOut, "swap/compose")
+  return appendSwapFragment(txb, [inputCoin], router, build)
+}
+
+export async function composeV4MergeSwap(
+  endpoint: string,
+  params: BuildMergeSwapParamsV4 & { wallet: string }
+) {
+  const { router, txb, inputCoins } = params
+  const coins = new Map(inputCoins.map(({ coinType, coin }) => [normalizeStructTag(coinType), coin]))
+  if (!coins.size || coins.size !== inputCoins.length || coins.size !== router.allRoutes.length) {
+    throw new AggregatorError("Expected one input coin per merge route")
+  }
+  const ordered = router.allRoutes.map(route => {
+    const type = normalizeStructTag(route.paths[0].from)
+    const coin = coins.get(type)
+    if (!coin) throw new AggregatorError("Missing merge input coin for " + type)
+    coins.delete(type)
+    return coin
+  })
+  if (new Set(ordered).size !== ordered.length) throw new AggregatorError("Duplicate merge input coin")
+  const build = await requestFragment(endpoint, params, router.totalAmountOut, "merge_swap/compose")
+  return appendSwapFragment(txb, ordered, router, build)
+}
+
+async function requestFragment(
+  endpoint: string,
+  params: (BuildRouterSwapParamsV4 | BuildMergeSwapParamsV4) & { wallet: string },
+  quoteAmountOut: BN,
+  path: "swap/compose" | "merge_swap/compose"
+) {
+  const sender = params.txb.getData().sender
   if (sender && address(sender, "sender") !== address(params.wallet, "wallet")) {
     throw new AggregatorError("v4 PTB sender does not match the wallet", "PLAN_SENDER_MISMATCH")
   }
   const { data, wallet, to, minimum, expectedMinimum, expiryMs } = await requestV4Build(
     endpoint, {
-      quoteID: router.quoteID, quoteAmountOut: router.amountOut, wallet: params.wallet,
+      quoteID: params.router.quoteID, quoteAmountOut, wallet: params.wallet,
       slippage: params.slippage, partner: params.partner,
-    }, "swap/compose"
+    }, path
   )
   if (minimum !== expectedMinimum) throw new AggregatorError("Invalid v4 fragment minimum")
-  return appendSwapFragment(txb, inputCoin, router, { data: data.data, wallet, to, minimum, expiryMs })
+  return { data: data.data, wallet, to, minimum, expiryMs }
 }
 
 async function requestV4Build(
   endpoint: string,
   params: BuildSwapParamsV4 & { wallet: string },
-  path: "swap/build" | "merge_swap/build" | "swap/compose"
+  path: "swap/build" | "merge_swap/build" | "swap/compose" | "merge_swap/compose"
 ) {
   if (!params.quoteID) throw new Error("v4 build requires a quoteID")
   const slippagePpm = Math.round(params.slippage * SLIPPAGE_DENOMINATOR)

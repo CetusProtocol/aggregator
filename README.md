@@ -393,7 +393,16 @@ in base units, and its expiry time in Unix milliseconds. Pass the original
 and requested slippage. Sign and submit the
 returned transaction before `expiryMs`. If building returns `QUOTE_EXPIRED`,
 request a new quote. Positive slippage capture follows the server's policy.
-V4 does not support overlay fees or liquidity changes.
+V4 does not support overlay fees.
+
+To simulate a CETUS liquidity change before a swap, pass
+`liquidityChanges: [{ poolID, ticklower: 798, tickUpper: 826, deltaLiquidity: "341270282100" }]`
+to `findRoutersV4`. Use a negative delta to remove liquidity and a decimal string
+or bigint for values beyond JavaScript's safe integer range. A nonempty array
+uses POST with `liquidity_changes`. The quote simulates these changes only.
+`buildSwapV4` does not add or remove liquidity. Read each pool ID from
+`quote.paths[i].id` and its post-swap square root price from
+`quote.paths[i].afterSqrtPrice` (a decimal string when the provider reports it).
 
 ### Append a V4 swap to an existing transaction
 
@@ -459,6 +468,32 @@ After user confirmation, sign and submit `swap.transaction` once before
 `swap.expiryMs`. Requote if the wallet or inputs change or the quote expires.
 The contract settles positive slippage once on the combined output and emits
 one `ConfirmMergeSwapEvent`. Its `amount_out` is the net swap output before gas.
+
+### Append a V4 Merge Swap to an existing transaction
+
+Use the quote above with `fixableMergeSwapV4` and a Builder serving
+`POST /router_v4/merge_swap/compose`. Supply one exact-amount Coin per input
+type from the same PTB. The SDK matches by type, so input order is flexible.
+For example, split the quoted amounts from two existing coin objects:
+
+```ts
+const [usdc] = txb.splitCoins(txb.object(usdcObjectId), [5_000_000n])
+const [cetus] = txb.splitCoins(txb.object(cetusObjectId), [10_000_000_000n])
+const output = await client.fixableMergeSwapV4({
+  router: quote,
+  txb,
+  slippage,
+  inputCoins: [
+    { coinType: "0xdba34672e30cb065b1f93e3ab55318768fd6fef66c15942c9f7cb846e2f900e7::usdc::USDC", coin: usdc },
+    { coinType: "0x06864a6f921804860930db6ddbe2e16acdf8504495ea7481637a1c8b9a8fe54b::cetus::CETUS", coin: cetus },
+  ],
+})
+txb.transferObjects([output], walletAddress)
+```
+
+You can also pass results from earlier Move calls. The contract checks each
+input balance against the signed quote. Consume the returned net Coin in a
+later command or transfer it as shown. Simulate the complete PTB before signing.
 
 # Aggregator Contract Interface
 

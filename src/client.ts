@@ -26,6 +26,8 @@ import {
 import { Env } from "./config"
 import {
   composeV4Swap,
+  composeV4MergeSwap,
+  type BuildMergeSwapParamsV4,
   type BuildRouterSwapParamsV4,
   buildV4MergeSwap,
   buildV4Swap,
@@ -1894,14 +1896,20 @@ export class AggregatorClient {
   async fixableRouterSwapV4(
     params: BuildRouterSwapParamsV4
   ): Promise<TransactionObjectArgument> {
+    return composeV4Swap(this.endpoint, this.v4ComposeParams(params))
+  }
+
+  async fixableMergeSwapV4(
+    params: BuildMergeSwapParamsV4
+  ): Promise<TransactionObjectArgument> {
+    return composeV4MergeSwap(this.endpoint, this.v4ComposeParams(params))
+  }
+
+  private v4ComposeParams<T extends BuildRouterSwapParamsV4 | BuildMergeSwapParamsV4>(params: T) {
     this.checkV4OverlayFee()
     const wallet = params.wallet ?? params.txb.getData().sender ?? this.signer
     if (!wallet) throw new Error("v4 composition requires a wallet or PTB sender")
-    return composeV4Swap(this.endpoint, {
-      ...params,
-      wallet,
-      partner: params.partner ?? this.partner,
-    })
+    return { ...params, wallet, partner: params.partner ?? this.partner }
   }
 
   async fixableRouterSwapV3(

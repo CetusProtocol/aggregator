@@ -76,6 +76,7 @@ test("fetches the V4 route summary and preserves u64 amounts", async () => {
     amount: quoteAmountOut,
     providers: ["CETUS"],
     includePools: ["0x9"],
+    liquidityChanges: [],
   })
 
   const url = new URL(fetchMock.mock.calls[0][0])
@@ -90,6 +91,38 @@ test("fetches the V4 route summary and preserves u64 amounts", async () => {
   expect(quote.quoteID).toBe("quote-1")
   expect(quote.amountOut.toString()).toBe(quoteAmountOut.toString())
   expect(quote.paths[0]).toMatchObject({ amountIn: quoteAmountOut.toString(), feeRate: 0.003 })
+})
+
+test("POSTs V4 liquidity changes without rounding amounts or pool prices", async () => {
+  const poolID = normalizeSuiAddress("0x9")
+  const price = "340282366920938463463374607431768211455"
+  const fetchMock = stubResponse(JSON.stringify({ code: 200, data: {
+    request_id: "quote-2", amount_in: quoteAmountOut.toString(), amount_out: 99, deviation_ratio: "0",
+    paths: [{ id: poolID, provider: "CETUS", from: "A", target: "B", amount_in: 100,
+      amount_out: 99, fee_rate: "0.003", after_sqrt_price: price }],
+  } }))
+  const quote = await client.findRoutersV4({
+    from: "0x2::sui::SUI", target: "0x3::coin::COIN", amount: quoteAmountOut,
+    depth: 3, splitCount: 4, providers: ["CETUS"], includePools: [poolID],
+    liquidityChanges: [
+      { poolID, ticklower: 798, tickUpper: 826, deltaLiquidity: 341270282100 },
+      { poolID, ticklower: -10, tickUpper: 10, deltaLiquidity: "-90071992547409931234" },
+    ],
+  })
+  const [url, init] = fetchMock.mock.calls[0]
+  expect(url).toBe("https://router.test/gateway/router_v4/find_routes")
+  expect(init?.method).toBe("POST")
+  expect(init?.body).toContain('"amount":9007199254740993')
+  expect(init?.body).toContain('"delta_liquidity":-90071992547409931234')
+  expect(JSON.parse(String(init?.body))).toMatchObject({
+    by_amount_in: true, depth: 3, split_count: 4, sender: wallet, apikey: "test-key",
+    providers: "CETUS", include_pools: poolID,
+    liquidity_changes: [
+      { pool: poolID, tick_lower: 798, tick_upper: 826, delta_liquidity: 341270282100 },
+      { pool: poolID, tick_lower: -10, tick_upper: 10 },
+    ],
+  })
+  expect(quote.paths[0]).toMatchObject({ id: poolID, afterSqrtPrice: price })
 })
 
 test("builds a V4 swap and returns the server's unsigned transaction", async () => {
